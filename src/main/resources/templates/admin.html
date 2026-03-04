@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>YATDG — Admin</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .admin-table {
+            width: 100%;
+            max-width: 900px;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        .admin-table th, .admin-table td {
+            padding: 8px 12px;
+            text-align: left;
+            border-bottom: 1px solid #4a6278;
+        }
+        .admin-table th {
+            background: #34495e;
+            color: #f1c40f;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+        .admin-table td {
+            font-size: 0.85rem;
+            color: #ecf0f1;
+        }
+        .admin-table tr:hover {
+            background: #34495e;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        .badge-waiting { background: #f39c12; color: #000; }
+        .badge-deploying { background: #3498db; color: #fff; }
+        .badge-processing { background: #27ae60; color: #fff; }
+        .badge-finished { background: #7f8c8d; color: #fff; }
+        .btn-danger {
+            background: #c0392b;
+            color: #fff;
+            border: none;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+        .btn-danger:hover { background: #e74c3c; }
+        .conn-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 5px;
+            vertical-align: middle;
+        }
+        .conn-dot.connected { background: #2ecc71; }
+        .conn-dot.disconnected { background: #e74c3c; }
+        .conn-dot.none { background: #7f8c8d; }
+        .admin-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        .admin-header h1 { margin-bottom: 0; }
+        .game-count {
+            color: #95a5a6;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-header">
+        <h1>YATDG — Admin</h1>
+        <span class="game-count" th:text="'(' + ${#lists.size(games)} + ' games)'"></span>
+    </div>
+
+    <a href="/" class="btn btn-sm" style="margin-bottom: 15px; display: inline-block; text-decoration: none;">Back to Lobby</a>
+
+    <div th:if="${#lists.isEmpty(games)}">
+        <p>No active games.</p>
+    </div>
+
+    <table class="admin-table" th:unless="${#lists.isEmpty(games)}">
+        <thead>
+            <tr>
+                <th>Game ID</th>
+                <th>Phase</th>
+                <th>Turn</th>
+                <th>Player 1</th>
+                <th>Player 2</th>
+                <th>Score</th>
+                <th>Winner</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="game : ${games}">
+                <td>
+                    <code th:text="${game.id}"></code>
+                </td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${game.phase.name() == 'WAITING_FOR_PLAYERS'} ? 'badge-waiting' :
+                                          (${game.phase.name() == 'DEPLOYING'} ? 'badge-deploying' :
+                                          (${game.phase.name() == 'PROCESSING'} ? 'badge-processing' : 'badge-finished'))"
+                          th:text="${game.phase}"></span>
+                </td>
+                <td th:text="${game.turnNo}"></td>
+                <td>
+                    <span th:if="${game.players[0] != null}"
+                          class="conn-dot"
+                          th:classappend="${game.players[0].connected} ? 'connected' : 'disconnected'"></span>
+                    <span th:if="${game.players[0] != null}"
+                          th:text="${game.players[0].id.substring(0, 8)} + '…'"></span>
+                    <span th:if="${game.players[0] != null}"
+                          style="color: #95a5a6; font-size: 0.75rem;"
+                          th:text="' (' + ${game.players[0].units.size()} + ' units)'"></span>
+                    <span th:if="${game.players[0] == null}"><span class="conn-dot none"></span><span style="color: #7f8c8d;">—</span></span>
+                </td>
+                <td>
+                    <span th:if="${game.players[1] != null}"
+                          class="conn-dot"
+                          th:classappend="${game.players[1].connected} ? 'connected' : 'disconnected'"></span>
+                    <span th:if="${game.players[1] != null}"
+                          th:text="${game.players[1].id.substring(0, 8)} + '…'"></span>
+                    <span th:if="${game.players[1] != null}"
+                          style="color: #95a5a6; font-size: 0.75rem;"
+                          th:text="' (' + ${game.players[1].units.size()} + ' units)'"></span>
+                    <span th:if="${game.players[1] == null}"><span class="conn-dot none"></span><span style="color: #7f8c8d;">—</span></span>
+                </td>
+                <td>
+                    <span th:if="${game.players[0] != null && game.players[1] != null}"
+                          th:text="${game.players[0].score} + ' – ' + ${game.players[1].score}"></span>
+                    <span th:if="${game.players[0] == null || game.players[1] == null}" style="color: #7f8c8d;">—</span>
+                </td>
+                <td>
+                    <span th:if="${game.winnerPlayerId != null}" th:text="${game.winnerPlayerId.substring(0, 8)} + '…'"></span>
+                    <span th:if="${game.winnerPlayerId == null && game.phase.name() == 'FINISHED'}" style="color: #f1c40f;">Tie</span>
+                    <span th:if="${game.winnerPlayerId == null && game.phase.name() != 'FINISHED'}" style="color: #7f8c8d;">—</span>
+                </td>
+                <td>
+                    <form method="post" th:action="@{'/admin/games/' + ${game.id} + '/delete'}"
+                          onsubmit="return confirm('Delete this game?')">
+                        <button type="submit" class="btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>
