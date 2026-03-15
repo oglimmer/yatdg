@@ -8,7 +8,7 @@ set -euo pipefail
 APP_NAME="yatdg-spring"
 REGISTRY="${REGISTRY:-registry.oglimmer.com}"
 IMAGE_NAME="${REGISTRY}/${APP_NAME}"
-DEPLOY_NAME="${APP_NAME}"
+DEPLOY_NAME="yatdg"
 NAMESPACE="${NAMESPACE:-default}"
 
 # --- Colors ---
