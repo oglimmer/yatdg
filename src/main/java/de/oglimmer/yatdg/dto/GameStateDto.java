@@ -133,13 +133,14 @@ public record GameStateDto(
             return "Waiting for opponent to join...";
         }
         if (game.getPhase() == GamePhase.FINISHED) {
+            // The castle decides the game — score is only a secondary stat.
             String result;
             if (game.getWinnerPlayerId() == null) {
-                result = "Game over — it's a tie!";
+                result = "It's a tie — neither player held the castle outright.";
             } else if (viewer != null && game.getWinnerPlayerId().equals(viewer.getId())) {
-                result = "You win!";
+                result = "You win — you held the castle at the end!";
             } else {
-                result = "You lose!";
+                result = "You lose — your opponent held the castle at the end.";
             }
             if (viewer != null) {
                 Player opp = game.getOpponent(viewer.getIndex());

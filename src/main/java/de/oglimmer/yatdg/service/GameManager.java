@@ -2,6 +2,7 @@ package de.oglimmer.yatdg.service;
 
 import de.oglimmer.yatdg.domain.Game;
 import de.oglimmer.yatdg.domain.GamePhase;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.util.Collection;
@@ -12,14 +13,26 @@ public class GameManager {
 
     private final ConcurrentHashMap<String, Game> games = new ConcurrentHashMap<>();
     private final GameFactory gameFactory;
+    private final ApplicationEventPublisher events;
 
-    public GameManager(GameFactory gameFactory) {
+    public GameManager(GameFactory gameFactory, ApplicationEventPublisher events) {
         this.gameFactory = gameFactory;
+        this.events = events;
     }
 
     public Game createGame() {
         Game game = gameFactory.createGame();
         games.put(game.getId(), game);
+        return game;
+    }
+
+    /** Create a game where player 1 is a computer opponent, ready to deploy immediately. */
+    public Game createGameVsComputer() {
+        Game game = gameFactory.createGame();
+        gameFactory.addAiPlayer(game);
+        games.put(game.getId(), game);
+        // Let the AI take its first (turn 0) deploy phase right away.
+        events.publishEvent(new DeployPhaseStartedEvent(game));
         return game;
     }
 

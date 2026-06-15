@@ -5,6 +5,7 @@ import de.oglimmer.yatdg.dto.BattleEventDto;
 import de.oglimmer.yatdg.websocket.GameEventPublisher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
@@ -23,12 +24,14 @@ public class TurnProcessor {
     private final MovementService movementService;
     private final BattleService battleService;
     private final GameEventPublisher publisher;
+    private final ApplicationEventPublisher events;
 
     public TurnProcessor(MovementService movementService, BattleService battleService,
-                         GameEventPublisher publisher) {
+                         GameEventPublisher publisher, ApplicationEventPublisher events) {
         this.movementService = movementService;
         this.battleService = battleService;
         this.publisher = publisher;
+        this.events = events;
     }
 
     @Async
@@ -92,6 +95,9 @@ public class TurnProcessor {
                 game.resetDone();
                 game.setPhase(GamePhase.DEPLOYING);
                 publisher.sendStateToAllPlayers(game);
+
+                // Let computer-controlled players take the new deploy phase.
+                events.publishEvent(new DeployPhaseStartedEvent(game));
             }
 
         } catch (Exception e) {
@@ -100,58 +106,53 @@ public class TurnProcessor {
     }
 
     private void awardCastleTurnBonus(Game game) {
-        HexCoordinate castle = game.getBoard().getCastle().getCoordinate();
-        Player sole = null;
-        for (Player p : game.getPlayers()) {
-            for (Unit u : p.getBoardUnits()) {
-                if (u.getPosition().equals(castle)) {
-                    if (sole == null) {
-                        sole = p;
-                    } else if (sole != p) {
-                        return; // both players on castle — no bonus
-                    }
-                }
-            }
-        }
+        Player sole = soleCastleHolder(game);
         if (sole != null) {
             sole.addScore(CASTLE_TURN_BONUS);
             log.info("Castle turn bonus +{} to player {} in game {}", CASTLE_TURN_BONUS, sole.getIndex(), game.getId());
         }
     }
 
-    private boolean checkGameEnd(Game game) {
-        // Check if a unit is on the castle
-        HexCoordinate castle = game.getBoard().getCastle().getCoordinate();
-
-        Unit castleOccupant = null;
-        for (Player p : game.getPlayers()) {
-            for (Unit u : p.getBoardUnits()) {
-                if (u.getPosition().equals(castle)) {
-                    castleOccupant = u;
-                }
-            }
-        }
-
-        boolean lastTurn = game.getTurnNo() >= MAX_TURNS;
+    // package-private for testing
+    boolean checkGameEnd(Game game) {
+        // turnNo is 0-based and incremented only after a successful turn, so the
+        // game must end while processing the last turn (turnNo == MAX_TURNS - 1),
+        // otherwise an extra "Round MAX_TURNS+1" would be played.
+        boolean lastTurn = game.getTurnNo() >= MAX_TURNS - 1;
         boolean noUnitsLeft = hasNoUnitsLeft(game);
 
         if (lastTurn || noUnitsLeft) {
-            if (castleOccupant != null) {
-                Player winner = game.getPlayer(castleOccupant.getOwnerIndex());
+            Player winner = soleCastleHolder(game);
+            if (winner != null) {
                 winner.addScore(CASTLE_BONUS);
                 game.setWinnerPlayerId(winner.getId());
             }
-            return true;
-        }
-
-        if (castleOccupant != null && noUnitsLeft) {
-            Player winner = game.getPlayer(castleOccupant.getOwnerIndex());
-            winner.addScore(CASTLE_BONUS);
-            game.setWinnerPlayerId(winner.getId());
+            // A contested or empty castle leaves winnerPlayerId null -> tie.
             return true;
         }
 
         return false;
+    }
+
+    /**
+     * Returns the player that solely occupies the castle, or null if the castle
+     * is empty or contested by both players (a contested castle is a tie).
+     */
+    private Player soleCastleHolder(Game game) {
+        HexCoordinate castle = game.getBoard().getCastle().getCoordinate();
+        Player holder = null;
+        for (Player p : game.getPlayers()) {
+            for (Unit u : p.getBoardUnits()) {
+                if (u.getPosition().equals(castle)) {
+                    if (holder == null) {
+                        holder = p;
+                    } else if (holder != p) {
+                        return null; // both players on the castle -> tie
+                    }
+                }
+            }
+        }
+        return holder;
     }
 
     private void grantRandomUnit(Game game) {

@@ -42,6 +42,13 @@ public class LobbyController {
         return "redirect:/games/" + game.getId() + "/play?playerId=" + playerId;
     }
 
+    @PostMapping("/games/vs-computer")
+    public String createGameVsComputer() {
+        Game game = gameManager.createGameVsComputer();
+        String playerId = game.getPlayer(0).getId();
+        return "redirect:/games/" + game.getId() + "/play?playerId=" + playerId;
+    }
+
     @PostMapping("/games/{id}/join")
     public String joinGame(@PathVariable String id) {
         Game game = gameManager.joinGame(id);

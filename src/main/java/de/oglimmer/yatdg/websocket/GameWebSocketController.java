@@ -7,7 +7,7 @@ import de.oglimmer.yatdg.dto.EndTurnCommand;
 import de.oglimmer.yatdg.dto.SelectCommand;
 import de.oglimmer.yatdg.service.DeploymentService;
 import de.oglimmer.yatdg.service.GameManager;
-import de.oglimmer.yatdg.service.TurnProcessor;
+import de.oglimmer.yatdg.service.GameTurnService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
@@ -22,14 +22,14 @@ public class GameWebSocketController {
     private final GameManager gameManager;
     private final GameEventPublisher publisher;
     private final DeploymentService deploymentService;
-    private final TurnProcessor turnProcessor;
+    private final GameTurnService gameTurnService;
 
     public GameWebSocketController(GameManager gameManager, GameEventPublisher publisher,
-                                   DeploymentService deploymentService, TurnProcessor turnProcessor) {
+                                   DeploymentService deploymentService, GameTurnService gameTurnService) {
         this.gameManager = gameManager;
         this.publisher = publisher;
         this.deploymentService = deploymentService;
-        this.turnProcessor = turnProcessor;
+        this.gameTurnService = gameTurnService;
     }
 
     @MessageMapping("/game/{gameId}/connect")
@@ -66,13 +66,6 @@ public class GameWebSocketController {
         if (player == null || player.isDone()) return;
 
         log.info("EndTurn: game={}, player={}", gameId, cmd.playerId());
-        player.setDone(true);
-        publisher.sendStateToAllPlayers(game);
-
-        if (game.bothPlayersDone()) {
-            game.setPhase(GamePhase.PROCESSING);
-            publisher.sendStateToAllPlayers(game);
-            turnProcessor.processTurn(game);
-        }
+        gameTurnService.endTurn(game, player);
     }
 }

@@ -24,6 +24,15 @@ public class GameFactory {
         game.setPhase(GamePhase.DEPLOYING);
     }
 
+    public void addAiPlayer(Game game) {
+        Player p1 = new Player(1);
+        addDefaultUnits(p1);
+        p1.setAi(true);
+        p1.setConnected(true);
+        game.getPlayers()[1] = p1;
+        game.setPhase(GamePhase.DEPLOYING);
+    }
+
     private void addDefaultUnits(Player player) {
         player.getUnits().add(new Unit(UnitType.SWORDMAN, player.getIndex()));
         player.getUnits().add(new Unit(UnitType.SWORDMAN, player.getIndex()));
