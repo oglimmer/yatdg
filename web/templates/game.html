@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {{template "head"}}
+    <title>YATDG — Battle for the Castle</title>
+    <link rel="stylesheet" href="/css/battle.css">
+    <link rel="stylesheet" href="/css/combat.css">
+    <script>
+        const GAME_ID = {{.GameID}};
+        const PLAYER_ID = {{.PlayerID}};
+    </script>
+    <script defer src="/js/combat.js"></script>
+    <script defer src="/js/board-renderer.js"></script>
+    <script defer src="/js/hand-renderer.js"></script>
+    <script defer src="/js/game-client.js"></script>
+</head>
+<body class="game">
+    {{template "icons"}}
+    {{template "effects"}}
+    <header>
+        <a href="/" class="square home" aria-label="Main menu" title="Main menu">
+            <svg viewBox="0 0 16 16"><path fill="currentColor" d="M1 7h2V5h2V3h2V1h2v2h2v2h2v2h2v2h-2v6H9v-5H7v5H3V9H1z"/></svg>
+        </a>
+        <div class="scoreboard">
+            <div class="team ally"><i class="shield"></i>You <span id="my-score">0</span></div>
+            <div class="round">
+                <div id="round">Round 1 / 10</div>
+                <div id="progress"></div>
+            </div>
+            <div class="team enemy"><i class="shield"></i><span id="opponent">Opponent</span> <span id="opp-score">0</span></div>
+        </div>
+        <aside class="tools">
+            <button class="square help" title="How to play" aria-label="How to play">?</button>
+            {{template "tools"}}
+        </aside>
+    </header>
+    <main id="battlefield" aria-label="Battlefield">
+        <div id="map"></div>
+        <div id="notice" role="status" hidden></div>
+        <section id="waiting" hidden>
+            <h2>Waiting for a rival</h2>
+            <p>Your game is open in Multiplayer. Send a friend this invitation to join.</p>
+            <input id="invite" readonly aria-label="Invitation link">
+            <button class="action gold" id="copy">Copy Invite Link</button>
+        </section>
+    </main>
+    <section class="deck">
+        <div class="instructions" aria-live="polite">
+            <h2 id="phase">Connecting…</h2>
+            <p id="hint"></p>
+        </div>
+        <div id="hand" aria-label="Your units"></div>
+        <div class="turn">
+            <button class="action gold" id="endTurnBtn" disabled>End Turn <svg><use href="#arrow"/></svg></button>
+            <span id="queued"></span>
+        </div>
+    </section>
+    <dialog id="result" aria-labelledby="outcome">
+        <button class="close" aria-label="View board">×</button>
+        <i class="sprite CASTLE"></i>
+        <h2 id="outcome"></h2>
+        <p id="reason"></p>
+        <h3 id="results"></h3>
+        <form method="post" id="again"><button class="action gold">Play Again</button></form>
+        <a class="action" href="/">Main Menu</a>
+    </dialog>
+    {{template "guide"}}
+</body>
+</html>

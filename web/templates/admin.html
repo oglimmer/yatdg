@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>YATDG — Admin</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body { max-width: 1150px; margin: auto; padding: 5vh 4vw; font: 16px system-ui,sans-serif }
+        .admin-header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px }
+        h1 { font: 44px var(--pixel); color: var(--gold); text-shadow: var(--shadow) }
+        .game-count { color: #b7c8e6 }
+        .back { display: inline-block; margin: 8px 0 24px; font: 24px var(--pixel); text-decoration: underline }
+        .matches { overflow-x: auto; border: 2px solid var(--frame) }
+        table { width: 100%; border-collapse: collapse; white-space: nowrap; background: #222c46 }
+        th, td { padding: 14px; text-align: left; border-bottom: 1px solid #485b7d }
+        th { background: #303e5e; color: var(--gold); font: 23px var(--pixel) }
+        td { font-size: 14px }
+        tr:hover { background: #303e5e }
+        .badge { color: #b7c8e6; font: 20px var(--pixel) }
+        .badge-waiting { color: #ffcd70 }
+        .badge-deploying { color: #8edfff }
+        .badge-processing { color: #89ec99 }
+        .btn-danger { background: #982436; color: white; border: 2px solid #e76561; padding: 3px 12px; font: 20px var(--pixel) }
+        .btn-danger:hover { background: #b53432 }
+        .conn-dot { display: inline-block; width: 8px; height: 8px; margin-right: 5px }
+        .connected { background: #89ec99 }
+        .disconnected { background: #ff7468 }
+    </style>
+</head>
+<body>
+    <div class="admin-header">
+        <h1>YATDG — Admin</h1>
+        <span class="game-count">{{len .}} {{if eq (len .) 1}}game{{else}}games{{end}}</span>
+    </div>
+    <a href="/" class="back">Main Menu</a>
+
+    {{if not .}}
+    <p>No active games.</p>
+    {{else}}
+    <div class="matches">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Game ID</th>
+                <th>Phase</th>
+                <th>Round</th>
+                <th>Player 1</th>
+                <th>Player 2</th>
+                <th>Score</th>
+                <th>Winner</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .}}
+            <tr>
+                <td><code>{{.ID}}</code></td>
+                <td>
+                    <span class="badge {{if eq .Phase "WAITING_FOR_PLAYERS"}}badge-waiting{{else if eq .Phase "DEPLOYING"}}badge-deploying{{else if eq .Phase "PROCESSING"}}badge-processing{{else}}badge-finished{{end}}">{{.Phase}}</span>
+                </td>
+                <td>{{.TurnNo}}</td>
+                {{range .Players}}
+                <td>
+                    {{if .}}
+                    <span class="conn-dot {{if .Connected}}connected{{else}}disconnected{{end}}"></span>
+                    <span>{{.ShortID}}</span>
+                    <span style="color: #95a5a6; font-size: 0.75rem;"> ({{.Units}} units)</span>
+                    {{else}}
+                    <span><span class="conn-dot none"></span><span style="color: #7f8c8d;">—</span></span>
+                    {{end}}
+                </td>
+                {{end}}
+                <td>
+                    {{$p0 := index .Players 0}}{{$p1 := index .Players 1}}
+                    {{if and $p0 $p1}}<span>{{$p0.Score}} – {{$p1.Score}}</span>{{else}}<span style="color: #7f8c8d;">—</span>{{end}}
+                </td>
+                <td>
+                    {{if .Winner}}<span>{{.Winner}}</span>
+                    {{else if eq .Phase "FINISHED"}}<span style="color: #f1c40f;">Tie</span>
+                    {{else}}<span style="color: #7f8c8d;">—</span>{{end}}
+                </td>
+                <td>
+                    <form method="post" action="/admin/games/{{.ID}}/delete" onsubmit="return confirm('Delete this game?')">
+                        <button type="submit" class="btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+    </div>
+    {{end}}
+</body>
+</html>

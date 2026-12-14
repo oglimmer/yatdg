@@ -1,14 +1,14 @@
 # Game Logic
 
-YATDG is a two-player turn-based tactical strategy game played on a hexagonal grid. Players deploy fantasy units and advance them along roads toward a central castle. The player who occupies the castle after 5 turns wins.
+YATDG is a two-player turn-based tactical strategy game played on a hexagonal grid. Players deploy fantasy units and advance them along roads toward a central castle. The player who holds the castle alone after 10 rounds wins.
 
 ## Board Layout
 
-The board is a 19x9 hexagonal grid (`DefaultMap.java`) with three roads connecting the two sides:
+The board is a 19x9 hexagonal grid (`newBoard` in `game.go`) with three roads connecting the two sides:
 
 - **Main Road** (y=4): Runs horizontally across the center. Player 0 deploys at (0,4), Player 1 at (18,4). The castle sits at (9,4).
-- **Road A** (y=1): A side road that merges into the main road via a bridge at (3,2)→(2,3). Player 1's dead-end deploy field is at (18,1).
-- **Road B** (y=7): A side road that merges into the main road via a bridge at (16,5)→(16,6). Player 0's dead-end deploy field is at (0,7).
+- **Road A** (y=1): A side road ending at (3,2)→(2,3), beside the opposing main road. Player 1's dead-end deploy field is at (18,1).
+- **Road B** (y=7): A side road ending at (16,6)→(16,5), beside the opposing main road. Player 0's dead-end deploy field is at (0,7).
 
 Field types: GRAS (grass, non-traversable filler), STREET (player-specific roads), CASTLE (the objective, black), DEPLOY (deployment zones).
 
@@ -27,7 +27,7 @@ Each player gets 5 units, all starting in the HAND area:
 | Wizard | 1 | 15 | 0 | 6 | Unlimited | Any deploy field |
 | Ram | 1 | 5 | 0 | 25 | 1 field | Any deploy field |
 
-Player 0's units are yellow; Player 1's are brown.
+In the browser, your flags and health bars are blue and the opponent’s are red. The map rotates so your army starts on the left in landscape or the bottom in portrait.
 
 ## Deployment
 
@@ -36,24 +36,24 @@ Deployment uses a two-click mechanism:
 1. Player clicks a unit in their hand to select it. The valid deploy fields for that unit light up.
 2. Player clicks a deploy field to place the unit there.
 
-Swordmen can only be placed on the MAINROAD deploy field (available from turn 1). Ranged units can be placed on either deploy field. Only one unit can be deployed per available field per turn. Clicking the selected unit again deselects it.
+Swordmen can only be placed on the MAINROAD deploy field (available from turn 1). Ranged units can be placed on either deploy field. Only one unit can be deployed per available field per turn. Clicking the selected unit again deselects it. Click a queued card to undo before ending the turn.
 
-The unit doesn't actually move to the board until the turn is processed — its `nextPoint` is set, and the TurnProcessor places it at the start of execution.
+The unit doesn't actually move to the board until the turn is processed — its `nextPoint` is set, and the turn processor places it at the start of execution.
 
 ## Turn Flow
 
 1. Both players deploy units and/or press "End Turn."
-2. When both players are done, the `TurnProcessor` runs asynchronously:
+2. When both players are done, `processTurn` runs in the background:
    1. **Place deployed units** on the board.
    2. **Movement/battle loop** (repeats until no units move and no battles occur):
       - Movement phase: each unit advances one field forward along its road.
       - Ranged battle phase.
       - Melee battle phase.
-   3. **New turn** begins (or game ends if turn limit reached).
+   3. **New turn** begins unless the game has ended. The player with fewer units on the board gets one random reinforcement. Both players get one if the board is empty.
 
 ## Movement
 
-Units move automatically along their player's road toward the castle, one field per step within each loop iteration of the TurnProcessor.
+Units move automatically along their player's road toward the castle, one field per step within each loop iteration of the turn processor.
 
 - A unit moves to an adjacent road field that belongs to (or is accessible by) its player.
 - A unit will **not** revisit a field in its point history (prevents backtracking).
@@ -82,16 +82,14 @@ Executed after ranged battles. When two units from different players occupy the 
 
 ### Death
 
-A unit dies when its life drops to 0 or below. Dead units are removed from the player's roster and moved to the GRAVEYARD area. Deaths are processed after all battles in a round resolve.
+A unit dies when its life drops to 0 or below. Dead units move to the GRAVEYARD after each ranged or melee phase.
 
 ## Win Conditions
 
-- **Win**: A player's unit occupies the castle field (9,4) when the game ends.
-- **Loss**: The opponent's unit occupies the castle.
-- **Tie**: Turn 5 completes with no unit on the castle.
+At the end of round 10, the player who holds the castle at (9,4) alone wins. An empty or contested castle means a draw. The game also ends if both players have no units in hand or on the board.
 
-The game also ends early if neither player has units remaining in their hand to deploy and movement/battles are resolved.
+Scores track the battle independently of victory. A defeated unit awards its max HP to the opponent. Holding the castle alone awards 20 points per round and an extra 100 at the end.
 
 ## Game IDs and Multiplayer
 
-Each game gets a random 16-character hex ID. Players also get unique random hex IDs. The game is created via JSP pages (create/join flow) and communication happens over WebSocket via the Atmosphere framework. The server broadcasts unit position updates, battle animations (attacker, target, damage), and game state changes to both players in real time.
+Each game gets a random 16-character hex ID. Players also get unique random hex IDs. The game is created via the lobby page (create/join flow) and communication happens over a plain WebSocket (`/ws`). The server broadcasts unit position updates, battle animations (attacker, target, damage), and game state changes to both players in real time.

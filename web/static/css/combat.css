@@ -1,0 +1,33 @@
+.fx {
+    position: absolute;
+    z-index: 4;
+    pointer-events: none;
+    translate: -50% -50%;
+    overflow: visible;
+}
+.fx.arrow { filter: drop-shadow(0 2px 1px #421c29aa) }
+.bolt { filter: drop-shadow(0 0 5px #5d1dff) drop-shadow(0 0 2px #73e9ff) }
+.bolt.hostile { filter: hue-rotate(110deg) drop-shadow(0 0 5px #ff3719) drop-shadow(0 0 2px #ffc14c) }
+.slash { filter: drop-shadow(0 2px 1px #b33b19) drop-shadow(0 0 4px #ffdb39) }
+.flash { color: #ff7b12; filter: drop-shadow(0 0 3px #ef472a) }
+.magic, .bolt-hit { color: #80f5ff; filter: drop-shadow(0 0 4px #741dff) }
+.dust { color: #d89552; filter: drop-shadow(0 2px #955932) }
+.skull { z-index: 5; filter: drop-shadow(0 2px 1px #3a1c2b9c) }
+.damage {
+    z-index: 6;
+    font: 400 32px/1 var(--pixel);
+    letter-spacing: .02em;
+    text-shadow: var(--shadow);
+    white-space: nowrap;
+}
+.damage.taken { color: #ff8069 }
+.damage.dealt { color: #fff28e }
+.piece span::before, .piece span::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: var(--hp);
+}
+.piece span::before { background: #fff4c2; transition: width 240ms ease-out 95ms }
+.piece span::after { background: var(--team) }
+.piece.fallen { opacity: 0; scale: .68; transition: opacity .32s, scale .32s }

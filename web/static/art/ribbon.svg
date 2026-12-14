@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 19" shape-rendering="crispEdges">
+  <defs>
+    <g id="tail">
+      <path d="M2 5h20v12H2v-2h2v-2h2V9H4V7H2z" stroke="#230f20" stroke-width="2" fill="#9b2031"/>
+      <path d="M13 13h9v4h-4v-2h-5z" fill="#510f28"/>
+      <path d="M3 5h10v1H3zm0 11h15v1H3z" fill="#e07644"/>
+    </g>
+  </defs>
+  <use href="#tail"/><use href="#tail" transform="translate(160) scale(-1 1)"/>
+  <path d="M13 2h134v11H13z" fill="#b92333" stroke="#210f1b" stroke-width="3"/>
+  <path fill="#f45336" d="M13 1h134v2H13z"/>
+  <path fill="#ffb659" d="M13 1h134v1H13z"/>
+  <path fill="#71132c" d="M13 12h134v2H13z"/>
+  <path fill="#ffc159" d="M13 13h134v1H13zM18 6h2v1h1v1h-1v1h-2V8h-1V7h1zm122 0h2v1h1v1h-1v1h-2V8h-1V7h1z"/>
+</svg>

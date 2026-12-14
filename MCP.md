@@ -2,7 +2,7 @@
 
 YATDG exposes a [Model Context Protocol](https://modelcontextprotocol.io) server so an AI
 client (such as Claude) can create, join, query and play games programmatically. It runs
-inside the same Spring Boot application as the web game.
+inside the same Go server as the web game.
 
 ## Endpoint
 
@@ -38,9 +38,9 @@ Claude drives the whole OAuth handshake (discovery → dynamic registration → 
 token) automatically. Just point it at the URL:
 
 - **Claude (web / desktop):** add a custom connector with URL `https://<your-host>/mcp`.
-  The host must be reachable over HTTPS; behind an ingress, set
-  `server.forward-headers-strategy=framework` (already configured) so the generated OAuth
-  URLs use the external scheme/host.
+  The host must be reachable over HTTPS; behind an ingress, the server reads
+  `X-Forwarded-Proto` / `X-Forwarded-Host` so the generated OAuth URLs use the external
+  scheme/host.
 - **Claude Code:** `claude mcp add --transport http yatdg https://<your-host>/mcp`
   (use `http://localhost:8080/mcp` when running locally).
 

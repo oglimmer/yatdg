@@ -33,27 +33,28 @@ spec:
         - name: http
           containerPort: 8080
           protocol: TCP
-        env:
-        - name: JAVA_OPTS
-          value: {{ .Values.javaOpts | quote }}
+        # keys YATDG_ADMIN_USERNAME / YATDG_ADMIN_PASSWORD; without the secret the app falls back to admin/admin
+        envFrom:
+        - secretRef:
+            name: {{ .Values.adminSecret }}
+            optional: true
         startupProbe:
           httpGet:
-            path: /actuator/health
+            path: /healthz
             port: http
-          initialDelaySeconds: 10
-          periodSeconds: 10
+          periodSeconds: 2
           timeoutSeconds: 5
           failureThreshold: 30
         livenessProbe:
           httpGet:
-            path: /actuator/health
+            path: /healthz
             port: http
           periodSeconds: 10
           timeoutSeconds: 5
           failureThreshold: 3
         readinessProbe:
           httpGet:
-            path: /actuator/health
+            path: /healthz
             port: http
           periodSeconds: 5
           timeoutSeconds: 3

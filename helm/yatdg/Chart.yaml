@@ -1,6 +1,6 @@
 apiVersion: v2
 name: yatdg
-description: A Helm chart for YATDG - Yet Another Tower-Defense Game (Spring Boot edition)
+description: A Helm chart for YATDG - Yet Another Tower-Defense Game
 type: application
 version: 1.0.0
 appVersion: "1.0.0"
@@ -9,5 +9,4 @@ maintainers:
 keywords:
   - yatdg
   - tower-defense
-  - java
-  - spring-boot
+  - go

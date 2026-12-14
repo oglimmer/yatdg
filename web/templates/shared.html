@@ -1,0 +1,76 @@
+{{define "head"}}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#13192d">
+<link rel="icon" href="/art/title.svg">
+<link rel="preload" href="/art/jersey.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/css/style.css">
+<script defer src="/js/ui.js"></script>
+{{end}}
+
+{{define "icons"}}
+<svg width="0" height="0" aria-hidden="true" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+<defs>
+    <g id="blade">
+        <path fill="#24172b" d="M1 1h5v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1V8h3v3h-1v1h-1v1h1v1h1v1h2v4h-4v-2h-1v-1h-1v-1h-1v1h-1v1H8v-3h1v-1H8v-1H7v-1H6v-1H5V9H4V8H3V7H2V6H1z"/>
+        <path fill="#a2c2e0" d="M2 2h3v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h-1v1h-1v1h-1v-1H9v-1H8v-1H7V9H6V8H5V7H4V6H3V5H2z"/>
+        <path fill="#fffeef" d="M2 2h3v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h-2v-1h-1V9H9V8H8V7H7V6H6V5H5V4H4V3H2z"/>
+        <path fill="#ffd34c" d="M9 15h1v-1h1v-1h1v-1h1v-1h1v-1h1V9h1v2h-1v1h-1v1h-1v1h-1v1h-1v1H9zm7 1h2v2h-2z"/>
+        <path fill="#c56c33" d="M13 14h2v1h1v1h-2v-1h-1z"/>
+    </g>
+    <symbol id="swords" viewBox="0 0 20 20"><use href="#blade"/><use href="#blade" transform="translate(20) scale(-1 1)"/></symbol>
+    <symbol id="players" viewBox="0 0 20 20">
+        <path fill="#ef754e" stroke="#120e21" stroke-width="2" paint-order="stroke" d="M12 5h4v1h1v4h-1v1h-4v-1h-1V6h1zm-2 8h2v-1h4v1h2v1h1v4H9v-4h1z"/>
+        <path fill="#ffce88" d="M12 5h4v1h-4zm0 7h4v1h-4z"/>
+        <path fill="#68c5fc" stroke="#111024" stroke-width="2" paint-order="stroke" d="M5 3h4v1h1v1h1v4h-1v1H9v1H5v-1H4V9H3V5h1V4h1zm0 9h4v1h2v1h1v1h1v3H1v-3h1v-1h1v-1h2z"/>
+        <path fill="#d0fcff" d="M5 3h4v1H5zm-1 1h1v1H4zM3 5h1v3H3zm2 7h4v1H5zm-2 1h2v1H3z"/>
+        <path fill="#4471cf" d="M9 8h2v1h-1v1H9v1H5v-1h3V9h1zm1 8h2v-1h1v3H1v-1h9z"/>
+    </symbol>
+    <symbol id="book" viewBox="0 0 20 20">
+        <path fill="#99512d" stroke="#180f20" d="M1 5h18v12h-7v1H8v-1H1z"/>
+        <path fill="#ffd477" d="M2 4h6v1h4V4h6v11h-7v1H9v-1H2z"/>
+        <path fill="#fff1bd" d="M3 3h5v1h1v10H8v-1H3zm9 0h5v10h-5v1h-1V4h1z"/>
+        <path fill="#ba743d" d="M9 5h2v10H9zM4 6h4v1H4zm0 3h3v1H4zm8-3h4v1h-4zm0 3h3v1h-3z"/>
+        <path fill="#db4231" d="M13 12h2v6h-2z"/>
+    </symbol>
+    <symbol id="sound" viewBox="0 0 16 16">
+        <path fill="currentColor" d="M1 6h3V5h1V4h1V3h2v10H6v-1H5v-1H4v-1H1zm9-1h1v1h1v4h-1v1h-1zm2-3h1v1h1v2h1v6h-1v2h-1v1h-1v-2h1v-2h1V6h-1V4h-1z"/>
+    </symbol>
+    <symbol id="mute" viewBox="0 0 16 16"><path fill="currentColor" d="M1 6h3V5h1V4h1V3h2v10H6v-1H5v-1H4v-1H1zm9 0h1v1h2V6h1V5h1v2h-1v2h1v2h-1v-1h-1V9h-2v1h-1v1H9V9h1V7H9V5h1z"/></symbol>
+    <symbol id="expand" viewBox="0 0 16 16"><path fill="currentColor" d="M1 1h5v2H3v3H1zm9 0h5v5h-2V3h-3zM1 10h2v3h3v2H1zm12 0h2v5h-5v-2h3z"/></symbol>
+    <symbol id="arrow" viewBox="0 0 8 12"><path fill="currentColor" d="M0 0h3v2h2v2h2v4H5v2H3v2H0V9h2V7h2V5H2V3H0z"/></symbol>
+    <symbol id="lock" viewBox="0 0 12 14"><path fill="currentColor" fill-rule="evenodd" d="M2 6V2h1V1h6v1h1v4h1v7H1V6zm2 0h4V3H4zm1 2v3h2V8z"/></symbol>
+</defs>
+</svg>
+{{end}}
+
+{{define "tools"}}
+<button class="square" id="sound-btn" aria-label="Mute sounds"><svg><use href="#sound"/></svg></button>
+<button class="square" id="fullscreen" title="Toggle fullscreen" aria-label="Toggle fullscreen"><svg><use href="#expand"/></svg></button>
+{{end}}
+
+{{define "guide"}}
+<dialog id="guide" aria-labelledby="guide-title">
+    <button class="close" aria-label="Close guide">×</button>
+    <h2 id="guide-title">How to Play</h2>
+    <p>Hold the castle alone at the end of round 10 to win. An empty or contested castle means a draw.</p>
+    <h3>1. Deploy your units</h3>
+    <p>Pick a card, then choose a glowing flag. Each road takes one unit per round. Select a queued card again to undo.</p>
+    <p>The side road stops near the enemy line. Use it for ranged support. The main road opens in round 2 and leads to the castle. Swordsmen can only take this road.</p>
+    <h3>2. End your turn</h3>
+    <p>Once both players finish, units advance automatically. Ranged attacks come first, then units sharing a tile fight in melee. Each attack rolls from zero up to the listed power minus one.</p>
+    <table>
+      <thead><tr><th>Unit</th><th>HP</th><th>Melee</th><th>Ranged</th><th>Range</th></tr></thead>
+      <tbody>
+        <tr><td><i class="sprite SWORDMAN"></i>Swordsman</td><td>40</td><td>10</td><td>–</td><td>–</td></tr>
+        <tr><td><i class="sprite ARCHER"></i>Archer</td><td>20</td><td>3</td><td>15</td><td>2</td></tr>
+        <tr><td><i class="sprite WIZARD"></i>Wizard</td><td>15</td><td>–</td><td>6</td><td>All</td></tr>
+        <tr><td><i class="sprite RAM"></i>Ram</td><td>5</td><td>–</td><td>25</td><td>1</td></tr>
+      </tbody>
+    </table>
+    <h3>3. Hold the castle</h3>
+    <p>The player with fewer units on the board gets a random reinforcement. Both get one if the board is empty. If both armies and hands are empty, the match ends early.</p>
+    <p>Defeating a unit earns its full HP in points. Castle control earns 20 each round and 100 at the finish. Only castle control decides victory.</p>
+    <button class="action gold dismiss">Got it</button>
+</dialog>
+{{end}}

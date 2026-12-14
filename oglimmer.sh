@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# YATDG Spring — Build & Deploy Script
+# YATDG — Build & Deploy Script
 # Usage: ./oglimmer.sh [build|release|show] [options]
 
 # --- Configuration ---
@@ -72,7 +72,7 @@ done
 # --- Prerequisites ---
 check_prerequisites() {
     local missing=()
-    for cmd in docker kubectl mvn git; do
+    for cmd in docker kubectl git; do
         command -v "$cmd" &>/dev/null || missing+=("$cmd")
     done
     if [[ ${#missing[@]} -gt 0 ]]; then
@@ -87,7 +87,7 @@ check_prerequisites() {
 
 # --- Version helpers ---
 get_version() {
-    mvn help:evaluate -Dexpression=project.version -q -DforceStdout 2>/dev/null
+    cat VERSION
 }
 
 show_version() {
@@ -97,7 +97,7 @@ show_version() {
 bump_version() {
     local current
     current=$(get_version)
-    local base="${current%-SNAPSHOT}"
+    local base="$current"
 
     IFS='.' read -r major minor patch <<< "$base"
 
@@ -124,11 +124,10 @@ bump_version() {
     fi
 
     # Set release version
-    mvn versions:set -DnewVersion="$new_version" -q
-    mvn versions:commit -q
+    echo "$new_version" > VERSION
 
     # Git commit & tag
-    git add pom.xml
+    git add VERSION
     git commit -m "Release v$new_version"
     git tag "v$new_version"
 
@@ -136,15 +135,6 @@ bump_version() {
 
     # Build the release
     build_image "$new_version"
-
-    # Set next SNAPSHOT
-    local next_snapshot="$major.$minor.$((patch + 2))-SNAPSHOT"
-    mvn versions:set -DnewVersion="$next_snapshot" -q
-    mvn versions:commit -q
-    git add pom.xml
-    git commit -m "Prepare next development iteration $next_snapshot"
-
-    success "Next development version: $next_snapshot"
 }
 
 # --- Resolve platform ---

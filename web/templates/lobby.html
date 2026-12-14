@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {{template "head"}}
+    <title>YATDG — Yet Another Tower Defense Game</title>
+    <link rel="preload" href="/art/valley.webp" as="image">
+    <script defer src="/js/lobby.js"></script>
+</head>
+<body class="lobby">
+    {{template "icons"}}
+    <div class="scenery" aria-hidden="true"></div>
+    <aside class="tools">{{template "tools"}}</aside>
+    <main class="menu">
+        <h1>
+            <img src="/art/title.svg" alt="YATDG">
+            <span>Yet Another Tower Defense Game</span>
+        </h1>
+        <nav aria-label="Main menu">
+            <a class="action gold" id="resume" hidden><svg><use href="#arrow"/></svg>Continue Game</a>
+            <form method="post" action="/games/vs-computer">
+                <button class="action gold"><svg><use href="#swords"/></svg>Play vs Computer<svg class="arrow"><use href="#arrow"/></svg></button>
+            </form>
+            <button class="action" id="online"><svg><use href="#players"/></svg>Multiplayer<svg class="arrow"><use href="#arrow"/></svg></button>
+            <button class="action help"><svg><use href="#book"/></svg>How to Play<svg class="arrow"><use href="#arrow"/></svg></button>
+        </nav>
+    </main>
+    <footer><span>v{{.}}</span><a href="https://oglimmer.com">© 2026 oglimmer.com</a></footer>
+    <dialog id="multiplayer" aria-labelledby="multi-title">
+        <button class="close" aria-label="Close multiplayer">×</button>
+        <h2 id="multi-title">Multiplayer</h2>
+        <form action="/games" method="post"><button class="action gold">Create Game</button></form>
+        <h3>Open games</h3>
+        <div id="game-list" aria-live="polite">Looking for games…</div>
+    </dialog>
+    {{template "guide"}}
+</body>
+</html>
